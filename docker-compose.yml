@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  # Service 1: The API Server
+  api-server:
+    build: .
+    # This is the hostname the other containers will use!
+    hostname: api-server
+    # The command to start the web server
+    # host 0.0.0.0 is CRITICAL in Docker to allow external access
+    command: uvicorn server:app --host 0.0.0.0 --port 8000
+    ports:
+      - "8000:8000" # Expose to your host machine (optional, for testing)
+
+  # Service 2: Client A
+  interface-a:
+    build: .
+    # Override the command to run the client script
+    command: python client_a.py
+    # Ensure the server starts before the client
+    depends_on:
+      - api-server
+
+  # Service 3: Client B
+  interface-b:
+    build: .
+    command: python client_b.py
+    depends_on:
+      - api-server
